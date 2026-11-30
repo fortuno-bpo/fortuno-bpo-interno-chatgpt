@@ -6,16 +6,18 @@ menuButton.addEventListener('click',()=>{const open=menuButton.getAttribute('ari
 menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){closeMenu();menuButton.focus();}});
 document.addEventListener('click', event => {
-  const cta = event.target.closest('a[href="#formulario"]');
+  const cta = event.target.closest('a[href*="#formulario"]');
   if (!cta) return;
+  const destination = new URL(cta.href, window.location.href);
+  if (destination.hash !== '#formulario') return;
   const target = document.querySelector('#formulario');
   if (!target) return;
   event.preventDefault();
   closeMenu();
-  if (window.parent === window) {
-    target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-  } else {
+  target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+  if (window.parent !== window) {
     window.parent.postMessage({ type: 'fortuno:scroll', id: 'formulario', top: target.getBoundingClientRect().top + window.scrollY }, 'https://fortunogestao.com.br');
+    window.parent.postMessage({ type: 'fortuno:scroll', id: 'formulario', top: target.getBoundingClientRect().top + window.scrollY }, 'https://www.fortunogestao.com.br');
   }
   window.history.replaceState(null, '', '#formulario');
 });
