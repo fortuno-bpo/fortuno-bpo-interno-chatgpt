@@ -20,7 +20,6 @@ document.addEventListener('click', event => {
   window.history.replaceState(null, '', '#formulario');
 });
 const config = window.FORTUNO_CONFIG || {};
-const sendLeadNotification = config.sendLeadNotification !== false;
 const whatsappButton = document.querySelector('.whatsapp-float');
 const whatsappNumber = String(config.whatsapp || '').replace(/\D/g, '');
 const leadDialog = document.querySelector('#whatsapp-dialog');
@@ -183,15 +182,9 @@ for(const form of document.querySelectorAll('#lead-form,#popup-lead-form')){
    }
    if(whatsappNumber.length<10){status.dataset.state='error';status.textContent='O WhatsApp da Fortuno está indisponível no momento.';status.focus();return;}
    submit.disabled=true;form.setAttribute('aria-busy','true');
-   status.dataset.state='loading';status.textContent=sendLeadNotification?'Registrando seu contato…':'Preparando o WhatsApp…';
+   status.dataset.state='loading';status.textContent='Preparando o WhatsApp…';
    const lead={name:name.value.trim(),whatsapp:phone.value.replace(/\D/g,''),source:form.id==='popup-lead-form'?'botao-whatsapp':'formulario'};
    try{
-     if(sendLeadNotification){
-       const response=await fetch(config.leadEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lead),credentials:'omit',signal:AbortSignal.timeout(15000)});
-       if(!response.ok)throw new Error('notification_failed');
-       const result=await response.json();
-       if(result.success!==true)throw new Error('notification_failed');
-     }
      if(config.chatgptCampaign){
        if(window.parent !== window){
          for(const origin of ['https://fortunogestao.com.br','https://www.fortunogestao.com.br']){
@@ -202,7 +195,7 @@ for(const form of document.querySelectorAll('#lead-form,#popup-lead-form')){
        }
      }
      const message=config.whatsappMessage ? `${config.whatsappMessage}\n\nNome: ${lead.name}\nWhatsApp: ${phone.value.trim()}` : `Olá, Fortuno! Meu nome é ${lead.name} e meu WhatsApp é ${phone.value.trim()}. Gostaria de conversar sobre o BPO Financeiro.`;
-     status.dataset.state='success';status.textContent=sendLeadNotification?'Contato registrado. Abrindo o WhatsApp para você confirmar a mensagem.':'Abrindo o WhatsApp para você confirmar a mensagem.';
+     status.dataset.state='success';status.textContent='Abrindo o WhatsApp para você confirmar a mensagem.';
      const whatsappUrl=`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
      if(document.documentElement.classList.contains('framer-embed')){
        window.parent.postMessage({type:'fortuno:open-whatsapp',url:whatsappUrl},'https://fortunogestao.com.br');
@@ -212,7 +205,7 @@ for(const form of document.querySelectorAll('#lead-form,#popup-lead-form')){
      }
    }catch(error){
      status.dataset.state='error';
-     status.textContent=sendLeadNotification?(error.name==='TimeoutError'?'A solicitação demorou demais. Tente novamente.':'Não foi possível registrar o contato. Confira sua conexão e tente novamente.'):'Não foi possível abrir o WhatsApp. Tente novamente.';
+     status.textContent='Não foi possível abrir o WhatsApp. Tente novamente.';
      status.focus();
    }finally{submit.disabled=false;form.removeAttribute('aria-busy');}
  });
