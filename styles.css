@@ -59,7 +59,7 @@ h2{font-size:32px}
 
 .authority-grid:only-child,.authority-grid-note{display:block;color:var(--muted);font-size:.875rem}
 
-.whatsapp-float{position:fixed;right:24px;bottom:24px;z-index:40;width:55px;height:55px;display:grid;place-items:center;border-radius:50%;background:#25D366;color:#fff;box-shadow:0 10px 28px #0d2a1a55;transition:background .2s ease-out,transform .16s cubic-bezier(.23,1,.32,1),box-shadow .2s ease-out}
+.whatsapp-float{position:fixed!important;inset:auto 24px 24px auto;z-index:100;width:55px;height:55px;display:grid;place-items:center;border-radius:50%;background:#25D366;color:#fff;box-shadow:0 10px 28px #0d2a1a55;transition:background .2s ease-out,transform .16s cubic-bezier(.23,1,.32,1),box-shadow .2s ease-out}
 @media (hover:hover) and (pointer:fine){.whatsapp-float:hover{background:#1ebe5d;transform:translateY(-2px);box-shadow:0 14px 34px #0d2a1a66}}
 .whatsapp-float svg{width:31px;height:31px;display:block}
 .whatsapp-float:focus-visible{outline:3px solid var(--sand);outline-offset:4px}
