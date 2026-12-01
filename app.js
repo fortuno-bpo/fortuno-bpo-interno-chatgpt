@@ -187,24 +187,14 @@ for(const form of document.querySelectorAll('#lead-form,#popup-lead-form')){
    status.dataset.state='loading';status.textContent='Preparando o WhatsApp…';
    const lead={name:name.value.trim(),whatsapp:phone.value.replace(/\D/g,''),source:form.id==='popup-lead-form'?'botao-whatsapp':'formulario'};
    try{
-     if(config.chatgptCampaign){
-       if(window.parent !== window){
-         for(const origin of ['https://fortunogestao.com.br','https://www.fortunogestao.com.br']){
-           window.parent.postMessage({type:'fortuno:lead-created'},origin);
-         }
-       }else if(typeof window.oaiq === 'function'){
-         window.oaiq('measure','lead_created',{type:'customer_action'});
-       }
+     if(config.chatgptCampaign && typeof window.oaiq === 'function'){
+       window.oaiq('measure','lead_created',{type:'customer_action'});
      }
      const message=config.whatsappMessage ? `${config.whatsappMessage}\n\nNome: ${lead.name}\nWhatsApp: ${phone.value.trim()}` : `Olá, Fortuno! Meu nome é ${lead.name} e meu WhatsApp é ${phone.value.trim()}. Gostaria de conversar sobre o BPO Financeiro.`;
      status.dataset.state='success';status.textContent='Abrindo o WhatsApp para você confirmar a mensagem.';
      const whatsappUrl=`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-     if(document.documentElement.classList.contains('framer-embed')){
-       window.parent.postMessage({type:'fortuno:open-whatsapp',url:whatsappUrl},'https://fortunogestao.com.br');
-       window.parent.postMessage({type:'fortuno:open-whatsapp',url:whatsappUrl},'https://www.fortunogestao.com.br');
-     }else{
-       window.location.assign(whatsappUrl);
-     }
+     const opened = window.open(whatsappUrl,'_blank','noopener,noreferrer');
+     if(!opened) window.location.assign(whatsappUrl);
    }catch(error){
      status.dataset.state='error';
      status.textContent='Não foi possível abrir o WhatsApp. Tente novamente.';
