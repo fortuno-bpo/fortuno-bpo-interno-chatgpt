@@ -41,13 +41,29 @@ if (window.parent !== window) {
   window.addEventListener('resize', reportEmbedHeight);
   requestAnimationFrame(reportEmbedHeight);
 }
-whatsappButton?.addEventListener('click', () => {
-  leadDialog.showModal();
-  leadDialog.querySelector('[name=name]').focus();
-});
-leadDialog?.querySelector('.lead-dialog-close')?.addEventListener('click', () => leadDialog.close());
+let leadDialogTrigger = null;
+function openLeadDialog() {
+  if (!leadDialog) return;
+  leadDialogTrigger = document.activeElement;
+  if (typeof leadDialog.showModal === 'function') leadDialog.showModal();
+  else leadDialog.setAttribute('open', '');
+  requestAnimationFrame(() => leadDialog.querySelector('[name=name]')?.focus());
+}
+function closeLeadDialog() {
+  if (!leadDialog) return;
+  if (leadDialog.open && typeof leadDialog.close === 'function') leadDialog.close();
+  else leadDialog.removeAttribute('open');
+  leadDialogTrigger?.focus?.();
+  leadDialogTrigger = null;
+}
+whatsappButton?.addEventListener('click', openLeadDialog);
+leadDialog?.querySelector('.lead-dialog-close')?.addEventListener('click', closeLeadDialog);
 leadDialog?.addEventListener('click', event => {
-  if (event.target === leadDialog) leadDialog.close();
+  if (event.target === leadDialog) closeLeadDialog();
+});
+leadDialog?.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeLeadDialog();
 });
 const reviewSlides = [...document.querySelectorAll('.review-slide')];
 const previousReview = document.querySelector('.carousel-prev');
