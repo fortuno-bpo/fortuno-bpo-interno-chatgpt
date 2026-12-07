@@ -309,3 +309,5 @@ h2{font-size:32px}
 }
 
 #contato .form-panel > p{color:var(--muted)}
+
+.framer-embed .whatsapp-float{display:none!important}
